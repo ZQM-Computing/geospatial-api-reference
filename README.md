@@ -13,9 +13,11 @@
 <!-- markdownlint-enable MD033 -->
 <!-- ZQM-END -->
 
+## Purpose and scope
+
 A **FastAPI, PostgreSQL, and PostGIS reference implementation for OGC API – Features**. Explore REST endpoints for collections and GeoJSON features, bounding-box and datetime filters, pagination, and a synthetic sample backend. It is intended for developers learning or prototyping standards-based geospatial APIs; passing the documented tests does not by itself establish full OGC conformance, production readiness, or compatibility with every schema.
 
-## Repository role and status
+## Status
 
 **Status:** Active, public.
 
@@ -44,7 +46,7 @@ It runs two ways:
 - Install the declared runtime dependencies from `requirements.txt`; install `requirements-dev.txt` for pytest.
 - Optional PostGIS mode: Docker Engine and the Compose plugin for the bundled local stack. The Compose database is a disposable loopback-only demo, not a shared or production configuration.
 
-## Quick start
+## Quickstart
 
 ```bash
 git clone https://github.com/ZQM-Computing/geospatial-api-reference.git
@@ -118,7 +120,7 @@ Environment variables (prefix `GEOAPI_`):
 | `GEOAPI_DEFAULT_LIMIT` | `50` | Default page size for items queries |
 | `GEOAPI_MAX_LIMIT` | `500` | Hard ceiling on `limit` |
 
-## Tests
+## Validation
 
 ```bash
 pip install -r requirements-dev.txt
