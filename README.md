@@ -38,6 +38,12 @@ It runs two ways:
 - **Sample mode (zero infrastructure):** serves a bundled synthetic GeoJSON dataset from memory. The whole test suite runs in this mode.
 - **PostGIS mode:** serves live tables from PostGIS, generating GeoJSON in SQL with `ST_AsGeoJSON` and `to_jsonb`. Switch with one environment variable.
 
+## Prerequisites
+
+- Python 3.11+ (the package metadata allows newer versions; the CI workflow currently tests Python 3.12).
+- Install the declared runtime dependencies from `requirements.txt`; install `requirements-dev.txt` for pytest.
+- Optional PostGIS mode: Docker Engine and the Compose plugin for the bundled local stack. The Compose database is a disposable loopback-only demo, not a shared or production configuration.
+
 ## Quick start
 
 ```bash
@@ -175,6 +181,37 @@ This reference API does not currently implement authentication or authorization.
 For setup instructions, reproducible examples, data provenance, CRS/SRID assumptions, security guidance, and dependency labels, follow the [ZQM geospatial repository documentation standard](https://github.com/ZQM-Computing/geospatial-cookbooks/blob/main/docs/repository-documentation-standard.md).
 
 The configured CI workflow is the source of truth for automated checks. A passing workflow establishes only that its checks passed for that commit; it does not certify production deployment or prove that every dependency and operating environment was covered.
+
+## Coordinate reference systems and spatial semantics
+
+Collections declare OGC CRS84, with coordinates ordered longitude then latitude. The PostGIS schema uses geometry columns in SRID 4326. The API's `bbox` values and GeoJSON responses follow this geographic coordinate convention; do not interpret them as projected metres. Reproject data explicitly before distance, area, or engineering calculations that require a suitable projected CRS. See [OGC mapping notes](docs/ogc-notes.md) and [schema](sql/schema.sql).
+
+## Data provenance and licensing
+
+All bundled features are synthetic and located around Volusia County only for geographic realism; they do not represent real property, infrastructure, or people. The sample backend is an in-memory fixture, and the Compose database loads the same synthetic records. Do not replace fixtures with real or sensitive data without source-rights, privacy, and operational review. Repository code is MIT-licensed; third-party dependencies and any future input datasets retain their own terms.
+
+## Performance and operational limits
+
+The API caps page size at 500 by default configuration, with a default page size of 50. The sample backend is intended for small reference fixtures. The PostGIS backend is an architectural example, not a tuned production service: connection pooling, rate limiting, response caching/ETags, slow-query monitoring, and large-bbox controls are listed as production follow-up in [OGC notes](docs/ogc-notes.md). No throughput, availability, or scale guarantee is made.
+
+## Security
+
+The sample API is a local reference service and does not provide application authentication. The bundled Compose setup uses PostgreSQL trust authentication inside its disposable container and binds both database and API ports to loopback; never expose or reuse that configuration for shared or production data. Add authentication, authorization, rate limiting, TLS, secrets management, and appropriate data-access controls before serving non-public records. Do not commit credentials or sensitive utility/property data. Report vulnerabilities via [SECURITY.md](SECURITY.md), not a public issue.
+
+## Relationships
+
+- **Companion pattern repository:** [postgis-cookbook](https://github.com/ZQM-Computing/postgis-cookbook) documents database-side indexing, joins, tiling, and data-quality patterns. It is not a required runtime dependency.
+- **Standards documentation:** [docs/ogc-notes.md](docs/ogc-notes.md) maps the implemented endpoints to OGC API – Features and identifies excluded capabilities, including transactions, CQL2, and tiles.
+- **Portfolio index:** [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks) is a documentation index, not a deployment dependency.
+
+## Maintenance
+
+Maintained by ZQM Computing. The configured [Validate workflow](.github/workflows/validate.yml) is the source of truth for automated tests on a given commit. The tests primarily use the sample backend and do not establish full OGC conformance or validate every PostGIS schema or operational environment. Re-run the documented tests after changes to API routes, schemas, backends, or dependencies.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions should preserve the reference implementation boundary, synthetic fixtures, and documented exclusions; add tests for changed routes and filtering behavior.
+
 
 ## License
 
