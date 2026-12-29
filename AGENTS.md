@@ -4,7 +4,7 @@
 - Repository: `ZQM-Computing/geospatial-api-reference`
 - Brand context: ZQM Computing; verify actual ownership for shared or legacy components.
 - Visibility at installation: public.
-- Repository role: ZQM Computing repository. Establish its actual purpose and canonical ownership from README, source tree, ADRs, and current consumers before changing behavior or interfaces.
+- Repository role: Public FastAPI/PostgreSQL/PostGIS reference implementation of OGC API – Features, with synthetic in-memory sample mode and optional PostGIS-backed GeoJSON endpoints; an educational/prototyping reference, not a conformance certification.
 
 ## Institutional context
 This is a public repository: include only approved public information. Do not copy private institutional records, client data, internal architecture, private endpoints, or operational details here. Request authorized context from the owner if nonpublic decisions are needed.
@@ -25,3 +25,9 @@ This is a public repository: include only approved public information. Do not co
 - Confirm scope and behavior from current source, not the repository name alone.
 - Update docs/provenance when interfaces, schemas, datasets, procedures, or public claims change.
 - Report outcome, evidence, blockers, and next action.
+
+## Repository-specific operating boundaries
+- Keep bundled synthetic sample data explicitly labelled synthetic and isolated from observed/customer datasets.
+- Preserve the distinction between sample mode and PostGIS mode. Verify the actual schema, database, and environment before claiming behavior beyond the documented sample backend.
+- Passing tests does not establish full OGC API – Features conformance, production readiness, deployment, or compatibility with arbitrary PostGIS schemas.
+- This is a public repository: do not add private ZQM Wiki links, internal endpoints, Project Volusia data, or client-confidential material.
