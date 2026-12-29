@@ -27,7 +27,7 @@ A **FastAPI, PostgreSQL, and PostGIS reference implementation for OGC API – Fe
 
 ## Who this is for
 
-Backend developers and data engineers building OGC-compliant geospatial APIs.
+Backend developers and data engineers learning or prototyping standards-based geospatial APIs.
 
 [![Validate](https://github.com/ZQM-Computing/geospatial-api-reference/actions/workflows/validate.yml/badge.svg)](https://github.com/ZQM-Computing/geospatial-api-reference/actions)
 
@@ -97,7 +97,7 @@ flowchart LR
     E --> F[(PostgreSQL / PostGIS<br/>one table per collection)]
 ```
 
-The one idea worth stealing: **the HTTP layer never touches SQL or files.** Both backends implement the same small repository contract (`list_collections`, `query_items`, `get_item`), so the demo runs anywhere, the tests need no database, and the production path swaps in without route changes. In PostGIS mode, geometry is serialized in the database (`ST_AsGeoJSON`) and properties via `to_jsonb(row) - 'geom'` — add a column to a table and it appears in the API's properties automatically.
+The key architectural separation: **the HTTP layer never touches SQL or files.** Both backends implement the same small repository contract (`list_collections`, `query_items`, `get_item`), so the sample mode runs without a database and the PostGIS-backed mode can be selected without changing the route layer. The PostGIS mode is a reference integration path, not a production deployment claim. In PostGIS mode, geometry is serialized in the database (`ST_AsGeoJSON`) and properties via `to_jsonb(row) - 'geom'` — add a column to a table and it appears in the API's properties automatically.
 
 More on how the endpoints map to the standard — and what's deliberately out of scope (transactions, CQL2, tiles) — in [`docs/ogc-notes.md`](docs/ogc-notes.md).
 
