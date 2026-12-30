@@ -13,7 +13,6 @@
 <!-- markdownlint-enable MD033 -->
 <!-- ZQM-END -->
 
-
 ## Purpose and scope
 
 A **FastAPI, PostgreSQL, and PostGIS reference implementation for OGC API – Features**. Explore REST endpoints for collections and GeoJSON features, bounding-box and datetime filters, pagination, and a synthetic sample backend. It is intended for developers learning or prototyping standards-based geospatial APIs; passing the documented tests does not by itself establish full OGC conformance, production readiness, or compatibility with every schema.
@@ -80,7 +79,7 @@ Compose starts PostGIS, loads `sql/schema.sql` (the same synthetic data as the s
 
 ### Usage
 
-Start the API (see [Quick start](#quick-start)), then call the endpoints
+Start the API (see [Quick start](#quickstart)), then call the endpoints
 listed under [Endpoints](#endpoints) with any HTTP client. The running
 server also serves interactive OpenAPI documentation at `/docs`, which is
 the fastest way to explore the available operations.
@@ -143,8 +142,6 @@ Environment variables (prefix `GEOAPI_`):
 
 ## Validation
 
-### Validation
-
 ```bash
 pip install -r requirements-dev.txt
 pytest
@@ -180,8 +177,6 @@ The sample API is a local reference service and does not provide application aut
 
 ## Relationships
 
-### Relationships
-
 - **Companion pattern repository:** [postgis-cookbook](https://github.com/ZQM-Computing/postgis-cookbook) documents database-side indexing, joins, tiling, and data-quality patterns. It is not a required runtime dependency.
 - **Standards documentation:** [docs/ogc-notes.md](docs/ogc-notes.md) maps the implemented endpoints to OGC API – Features and identifies excluded capabilities, including transactions, CQL2, and tiles.
 - **Portfolio index:** [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks) is a documentation index, not a deployment dependency.
@@ -208,8 +203,6 @@ Database-side patterns — indexing, spatial joins, tiling with `ST_AsMVT`, data
 - [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks) — Umbrella index for ZQM Computing geospatial cookbooks
 
 ## Maintenance
-
-### Maintenance
 
 Maintained by ZQM Computing. The configured [Validate workflow](.github/workflows/validate.yml) is the source of truth for automated tests on a given commit. The tests primarily use the sample backend and do not establish full OGC conformance or validate every PostGIS schema or operational environment. Re-run the documented tests after changes to API routes, schemas, backends, or dependencies.
 
