@@ -39,6 +39,10 @@ It runs two ways:
 
 **Validation scope:** The automated suite exercises the documented routes and filtering behavior against the sample backend. It does not, by itself, establish full OGC conformance, production readiness, deployment status, or behavior under every PostGIS schema and operational environment.
 
+## Installation
+
+See [docs/installation.md](docs/installation.md) for software setup, platform prerequisites, and verification boundaries.
+
 ## Prerequisites
 
 - Python 3.11+ (the package metadata allows newer versions; the CI workflow currently tests Python 3.12).
