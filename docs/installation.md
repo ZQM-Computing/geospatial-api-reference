@@ -10,6 +10,7 @@
 Create an isolated environment:
 
 Linux/macOS:
+
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
@@ -19,6 +20,7 @@ python -m pip install -r requirements-dev.txt
 ```
 
 Windows PowerShell:
+
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
