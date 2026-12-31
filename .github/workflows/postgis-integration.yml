@@ -61,6 +61,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-16 postgresql-client-16 postgresql-16-postgis-3
           grep -qx "port = 55434" /etc/postgresql/16/main/postgresql.conf || echo "port = 55434" | sudo tee -a /etc/postgresql/16/main/postgresql.conf
+          # Original service used trust auth and the DSN carries no
+          # password; mirror that for loopback only.
+          grep -q "host all geoapi 127.0.0.1/32 trust" /etc/postgresql/16/main/pg_hba.conf || echo "host all geoapi 127.0.0.1/32 trust" | sudo tee -a /etc/postgresql/16/main/pg_hba.conf
+          grep -q "host all geoapi ::1/128 trust" /etc/postgresql/16/main/pg_hba.conf || echo "host all geoapi ::1/128 trust" | sudo tee -a /etc/postgresql/16/main/pg_hba.conf
           sudo pg_ctlcluster 16 main start || sudo pg_ctlcluster 16 main restart
           sudo -u postgres psql -p 55434 -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'geoapi'" | grep -q 1 || sudo -u postgres psql -p 55434 -v ON_ERROR_STOP=1 -c "CREATE ROLE geoapi LOGIN SUPERUSER;"
           sudo -u postgres psql -p 55434 -tAc "SELECT 1 FROM pg_database WHERE datname = 'geoapi'" | grep -q 1 || sudo -u postgres createdb -p 55434 -O geoapi geoapi
