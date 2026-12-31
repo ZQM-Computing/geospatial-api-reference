@@ -31,23 +31,8 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
-    services:
-      postgis:
-        image: postgis/postgis:16-3.4-alpine
-        env:
-          POSTGRES_DB: geoapi
-          POSTGRES_USER: geoapi
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          # Dynamic host port: zqm-linux runners share the host network
-          # namespace, so a fixed 5432 collides with parallel DB jobs in
-          # other repos. The assigned port is read via job.services below.
-          - 5432
-        options: >-
-          --health-cmd "pg_isready -U geoapi -d geoapi"
-          --health-interval 2s
-          --health-timeout 2s
-          --health-retries 20
+    env:
+      GEOAPI_TEST_DATABASE_URL: "postgresql://geoapi@localhost:55434/geoapi"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -59,9 +44,28 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install -e . pytest
+      - name: Install and start PostGIS 16 (PGDG apt, distinct port)
+        # No service container: docker.io layer pulls EOF from the
+        # zqm-linux runner network (CloudFront), and a fixed published
+        # 5432 collides in the shared host network namespace. Apt
+        # packages on distinct port 55434 avoid both (scrapy/stripe
+        # pattern, 2026-12-31).
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ca-certificates curl postgresql-common
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl --fail --silent --show-error --location \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            --output /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo "$VERSION_CODENAME")-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-16 postgresql-client-16 postgresql-16-postgis-3
+          grep -qx "port = 55434" /etc/postgresql/16/main/postgresql.conf || echo "port = 55434" | sudo tee -a /etc/postgresql/16/main/postgresql.conf
+          sudo pg_ctlcluster 16 main start || sudo pg_ctlcluster 16 main restart
+          sudo -u postgres psql -p 55434 -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'geoapi'" | grep -q 1 || sudo -u postgres psql -p 55434 -v ON_ERROR_STOP=1 -c "CREATE ROLE geoapi LOGIN SUPERUSER;"
+          sudo -u postgres psql -p 55434 -tAc "SELECT 1 FROM pg_database WHERE datname = 'geoapi'" | grep -q 1 || sudo -u postgres createdb -p 55434 -O geoapi geoapi
+          pg_isready -h localhost -p 55434 -U geoapi -d geoapi
       - name: Initialize disposable PostGIS database
-        env:
-          GEOAPI_TEST_DATABASE_URL: "postgresql://geoapi@localhost:${{ job.services.postgis.ports['5432'] }}/geoapi"
         run: |
           python - <<'PY'
           import os
@@ -73,6 +77,4 @@ jobs:
               conn.execute(schema, prepare=False)
           PY
       - name: Test API filters against PostGIS
-        env:
-          GEOAPI_TEST_DATABASE_URL: "postgresql://geoapi@localhost:${{ job.services.postgis.ports['5432'] }}/geoapi"
         run: python -m pytest -q tests/test_postgis_integration.py
