@@ -231,3 +231,8 @@ MIT — see [`LICENSE`](LICENSE).
 </p>
 <!-- markdownlint-enable MD033 -->
 <!-- ZQM-FOOTER-END -->
+
+
+## ZQM maintainer workflow
+
+ZQM maintainers and authorized agents must complete an institutional-governance pre-flight before every work unit and a post-flight after every outcome, including research, planning, audits, implementation, no-change, blocked, and deferred work. If required context is unavailable, affected work is blocked. The private institutional source is intentionally not linked from this public repository. Preserve the published contribution guidance; material changes use branches and pull requests. This notice does not authorize merges or deployments.
