@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   detect:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     outputs:
@@ -44,7 +45,7 @@ jobs:
           fi
   analyze:
     needs: detect
-    if: needs.detect.outputs.has_code == 'true'
+    if: ${{ (needs.detect.outputs.has_code == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     steps:
@@ -53,10 +54,10 @@ jobs:
         if: contains(needs.detect.outputs.languages, 'python')
         with:
           python-version: "3.12"
-      - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ needs.detect.outputs.languages }}
-      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           upload: false
           output: codeql-results
